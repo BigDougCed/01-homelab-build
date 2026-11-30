@@ -1,4 +1,4 @@
-# Naming Standards – Northwind Lab
+# Naming Standards – Northwind
 
 Consistent names make devices and accounts easy to find, script and support.
 Every project in this portfolio follows these rules.
@@ -7,20 +7,22 @@ Every project in this portfolio follows these rules.
 
 | Item | Value |
 |---|---|
-| Company | Northwind Lab (fictional) |
-| AD domain (Project 4) | `corp.northwind.internal` (`.internal` is reserved for private networks, so it can never clash with a real internet domain) |
+| Company | Northwind Handel GmbH (fictional 25-person wholesale company in Erfurt) |
+| Short name | Northwind |
+| AD domain (built in this repo, stage 2) | `corp.northwind.internal` (`.internal` is reserved for private networks, so it can never clash with a real internet domain) |
 | NetBIOS name | `NORTHWIND` |
-| Microsoft 365 tenant (Project 6) | `<trial-name>.onmicrosoft.com` |
+| Microsoft 365 tenant ([project 04](https://github.com/BigDougCed/04-m365-entra-id)) | `northwind-lab.onmicrosoft.com` |
 
 ## Computer names
 
-Format: `NW-<TYPE>-<NUMBER>` · Maximum 15 characters (the NetBIOS limit) · Capital letters, no spaces.
+Servers: `NW-<TYPE><2 digits>` (`NW-DC01`) · Clients: `NW-<TYPE>-<3 digits>` (`NW-WS-001`) · Maximum 15 characters (the NetBIOS limit) · Capital letters, no spaces.
 
 | Type | Code | Example |
 |---|---|---|
 | Domain controller | DC | `NW-DC01` |
 | Member server | SRV | `NW-SRV01` |
-| Workstation / laptop | WS | `NW-WS-001` |
+| Workstation | WS | `NW-WS-001` |
+| Laptop | NB | `NW-NB-001` |
 | Linux server | LNX | `NW-LNX01` |
 | Printer | PRN | `NW-PRN-001` |
 
@@ -39,29 +41,33 @@ Format: `NW-<TYPE>-<NUMBER>` · Maximum 15 characters (the NetBIOS limit) · Cap
 
 ## Groups
 
-Format: `<Scope>-<Department or resource>-<Access>`
+Access is granted **only through groups** (AGDLP). Full details in [project 02](https://github.com/BigDougCed/02-active-directory-gpo).
 
-| Group type | Example | Used for |
-|---|---|---|
-| Department (global) | `GG-Sales` | Everyone in Sales |
-| Resource access (domain local) | `DL-Share-Sales-RW` | Read/write on the Sales share |
-| Role | `GG-Helpdesk-L1` | Password reset and unlock rights |
+| Group type | Pattern | Example | Used for |
+|---|---|---|---|
+| Global (role / department) | `GG_<Department or role>` | `GG_Sales`, `GG_IT_Admins` | Everyone in Sales; IT admins |
+| Domain local (permission) | `DL_<Resource>_<Object>_<R/M/F>` | `DL_FS_Sales_M` | Modify rights on the Sales file share |
+| GPO | `C_` (computer) / `U_` (user) + purpose | `C_Screen_Lock` | Group Policy Objects |
 
-## Organizational Units (Project 4)
+## Organizational Units ([project 02](https://github.com/BigDougCed/02-active-directory-gpo))
 
 ```text
 corp.northwind.internal
 └── Northwind
     ├── Users
-    │   ├── IT
+    │   ├── Management
     │   ├── Sales
-    │   ├── Finance
-    │   └── HR
+    │   ├── Accounting
+    │   ├── Warehouse
+    │   └── IT
     ├── Computers
     │   ├── Workstations
-    │   └── Servers
+    │   └── Laptops
+    ├── Servers
     ├── Groups
-    ├── Service Accounts
+    │   ├── Global          (GG_ groups)
+    │   └── DomainLocal     (DL_ groups)
+    ├── ServiceAccounts
     └── Disabled
 ```
 
@@ -69,14 +75,14 @@ corp.northwind.internal
 
 | Network | Range | Purpose |
 |---|---|---|
-| Hyper-V `Default Switch` | Assigned by Hyper-V (changes) | Internet access during the build (Project 1) |
-| Hyper-V `Northwind-LAN` (Project 4) | `10.10.10.0/24` | Private domain network, NAT to the internet via the host |
+| Hyper-V `Default Switch` | Assigned by Hyper-V (changes) | Internet access during the VM build (stage 1) |
+| Hyper-V `Northwind-LAN` (stage 2) | `10.10.10.0/24` | Private domain network, NAT to the internet via the host |
 
 | Address | Device |
 |---|---|
 | 10.10.10.1 | Gateway (Hyper-V host NAT) |
 | 10.10.10.10 | NW-DC01 (static; DNS and DHCP server) |
-| 10.10.10.20 | NW-LNX01 (static; Project 8) |
+| 10.10.10.20 | NW-LNX01 (static; project 09) |
 | 10.10.10.11–10.10.10.49 | Other servers (static) |
 | 10.10.10.100–10.10.10.200 | DHCP scope for workstations |
 

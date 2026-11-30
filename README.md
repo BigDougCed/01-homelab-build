@@ -3,9 +3,9 @@
 <p align="center"><a href="https://github.com/BigDougCed/01-homelab-build/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/01-homelab-build/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/Hyper--V-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Hyper-V"> <img src="https://img.shields.io/badge/Windows_Server_2022-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows Server 2022"> <img src="https://img.shields.io/badge/Windows_11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11"> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"></p>
 
 > [!NOTE]
-> **Kurzfassung (DE):** Aufbau einer virtuellen Testumgebung für die fiktive Firma *Northwind Lab* mit Hyper-V: ein Windows-Server-2022-Server (künftiger Domänencontroller) und ein Windows-11-Enterprise-Client mit virtuellem TPM. Die VMs werden per PowerShell erstellt und sind die Basis für alle weiteren Portfolio-Projekte (02–09).
+> **Kurzfassung (DE):** Aufbau einer virtuellen Testumgebung für die fiktive Firma *Northwind Handel GmbH* (25 Mitarbeitende) mit Hyper-V: ein Windows-Server-2022-Server (künftiger Domänencontroller) und ein Windows-11-Enterprise-Client mit virtuellem TPM. Die VMs werden per PowerShell erstellt und sind die Basis für alle weiteren Portfolio-Projekte (02–10).
 
-A small virtual office for the fictional company **Northwind Lab**, built on one Windows laptop with Hyper-V.
+A small virtual office for **Northwind Handel GmbH**, a fictional 25-person wholesale company in Erfurt, built on one Windows laptop with Hyper-V.
 Every later project in my IT support portfolio runs on this lab: networking, Active Directory, PowerShell automation, Microsoft 365/Intune and troubleshooting.
 
 ![Hyper-V Manager with both lab VMs](screenshots/01-hyperv-manager-vms.png)
@@ -20,7 +20,7 @@ Every later project in my IT support portfolio runs on this lab: networking, Act
 - Wrote build guides a new technician could follow, and a [new-PC setup checklist](checklists/new-pc-setup-checklist.md)
 - Took clean checkpoints so I can break things on purpose in later projects and roll back
 
-## Lab today (Project 1)
+## Lab today (stage 1: VMs built)
 
 ```mermaid
 flowchart LR
@@ -78,17 +78,17 @@ Every push is checked by [CI](.github/workflows/ci.yml): all scripts must parse 
 | Script reported "ISO not found" | ISOs were still in Downloads with their original names | Moved and renamed them to `C:\HyperV\ISO\WS2022.iso` and `Win11.iso` |
 | Folder path didn't match | German Windows shows `C:\Programme`, but the real path is `C:\Program Files` | Used real paths in PowerShell; kept new lab files outside Program Files |
 
-## Next: the domain (Project 4, planned, not built yet)
+## Next: the domain (stage 2, planned, not built yet)
 
 The lab moves to its own network, `Northwind-LAN` (10.10.10.0/24), and NW-DC01 becomes the domain controller
 for `corp.northwind.internal`. The scripts and guides are prepared:
 
 | Step | Guide | Script |
 |---|---|---|
-| 1. Private lab network with NAT | [docs/project-04/01-lab-network.md](docs/project-04/01-lab-network.md) | [`New-LabEnvironment.ps1`](scripts/New-LabEnvironment.ps1) |
-| 2. Domain controller (AD DS, DNS, DHCP) | [docs/project-04/02-domain-controller.md](docs/project-04/02-domain-controller.md) | [`Install-LabDomainController.ps1`](scripts/Install-LabDomainController.ps1) |
-| 3. Join the Windows 11 clients | [docs/project-04/03-join-clients.md](docs/project-04/03-join-clients.md) | [`Join-LabDomain.ps1`](scripts/Join-LabDomain.ps1) |
-| 4. Verify | [docs/project-04/04-verification.md](docs/project-04/04-verification.md) | – |
+| 1. Private lab network with NAT | [docs/domain-build/01-lab-network.md](docs/domain-build/01-lab-network.md) | [`New-LabEnvironment.ps1`](scripts/New-LabEnvironment.ps1) |
+| 2. Domain controller (AD DS, DNS, DHCP) | [docs/domain-build/02-domain-controller.md](docs/domain-build/02-domain-controller.md) | [`Install-LabDomainController.ps1`](scripts/Install-LabDomainController.ps1) |
+| 3. Join the Windows 11 clients | [docs/domain-build/03-join-clients.md](docs/domain-build/03-join-clients.md) | [`Join-LabDomain.ps1`](scripts/Join-LabDomain.ps1) |
+| 4. Verify | [docs/domain-build/04-verification.md](docs/domain-build/04-verification.md) | – |
 
 ## What I'd do differently
 
@@ -98,3 +98,6 @@ for `corp.northwind.internal`. The scripts and guides are prepared:
 ## Skills shown
 
 Hyper-V · Windows Server 2022 · Windows 11 Enterprise · UEFI / Secure Boot / TPM 2.0 · PowerShell · checkpoints · naming standards · technical documentation · Git and CI
+
+---
+<p align="center"><sub><a href="https://github.com/BigDougCed">Portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/BigDougCed/02-active-directory-gpo">02 Active Directory &amp; GPO</a></sub></p>

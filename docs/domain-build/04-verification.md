@@ -1,4 +1,4 @@
-# Project 4 · Step 4 – Verification checklist
+# Domain build · Step 4 – Verification checklist
 
 Run these tests after the build. Each one is also a common 1st/2nd-level troubleshooting command.
 

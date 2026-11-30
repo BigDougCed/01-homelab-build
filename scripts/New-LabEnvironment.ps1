@@ -104,5 +104,5 @@ foreach ($def in $vmDefinitions) {
     Write-Host "[+] Created VM $name" -ForegroundColor Green
 }
 
-Write-Host "`nDone. Next: start each VM, install the OS, then follow docs/project-04/02-domain-controller.md" -ForegroundColor Cyan
+Write-Host "`nDone. Next: start each VM, install the OS, then follow docs/domain-build/02-domain-controller.md" -ForegroundColor Cyan
 Get-VM | Where-Object Name -in $vmDefinitions.Name | Format-Table Name, State, ProcessorCount, @{n='RAM(GB)';e={$_.MemoryStartup/1GB}}

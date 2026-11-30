@@ -34,7 +34,7 @@ Settings → Processor → **2**.
 2. Language → **Install Windows 11** → accept the licence → select the disk.
 3. Out-of-box setup: region and keyboard.
 4. At the Microsoft account screen: **Sign-in options → Domain join instead**, then create a local account
-   (for example `labadmin`). The PC joins the domain in Project 4.
+   (for example `labadmin`). The PC joins the domain in stage 2.
 5. Answer the privacy questions with everything **off**. That is the privacy-first default I'd use for company PCs.
 
 ## 3. Post-install configuration

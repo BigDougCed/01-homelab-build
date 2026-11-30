@@ -1,4 +1,4 @@
-# Project 4 · Step 2 – Build the domain controller (NW-DC01)
+# Domain build · Step 2 – Build the domain controller (NW-DC01)
 
 Copy [`Install-LabDomainController.ps1`](../../scripts/Install-LabDomainController.ps1) to NW-DC01, for example with *Enhanced Session* copy and paste or `Copy-VMFile`. Run it in an **elevated** PowerShell in three phases. The server restarts after phases 1 and 2.
 

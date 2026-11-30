@@ -1,4 +1,4 @@
-# Project 4 · Step 3 – Join the Windows 11 clients to the domain
+# Domain build · Step 3 – Join the Windows 11 clients to the domain
 
 ## With the script
 Copy [`Join-LabDomain.ps1`](../../scripts/Join-LabDomain.ps1) to NW-WS-001 and run it as local administrator:

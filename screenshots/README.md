@@ -2,7 +2,7 @@
 
 Add screenshots here with these exact names so the links in the README and guides work.
 
-## Project 1 (now)
+## Stage 1: VMs (now)
 
 | File | What to capture | Where |
 |---|---|---|
@@ -14,7 +14,7 @@ Add screenshots here with these exact names so the links in the README and guide
 | `new-labvms-test-run.png` | `New-LabVMs.ps1` creating TEST-DC01 and TEST-WS-001 | Host laptop |
 | `new-labvms-skip-existing.png` | The "already exists - skipping" warnings | Host laptop |
 
-## Project 4 (later)
+## Stage 2: domain (later)
 
 | File | What to capture |
 |---|---|

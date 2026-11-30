@@ -1,6 +1,6 @@
 # Build Guide – NW-DC01 (Windows Server 2022)
 
-**Purpose:** build the server that becomes the Northwind domain controller in Project 4.
+**Purpose:** build the server that becomes the Northwind domain controller in stage 2 (see the README).
 **Time:** about 1 hour, plus updates.
 **Audience:** a technician who has not used Hyper-V before.
 
