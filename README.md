@@ -3,80 +3,98 @@
 <p align="center"><a href="https://github.com/BigDougCed/01-homelab-build/actions/workflows/ci.yml"><img src="https://github.com/BigDougCed/01-homelab-build/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <img src="https://img.shields.io/badge/Hyper--V-0078D4?style=flat-square&logo=microsoft&logoColor=white" alt="Hyper-V"> <img src="https://img.shields.io/badge/Windows_Server_2022-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows Server 2022"> <img src="https://img.shields.io/badge/Windows_11-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11"> <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell"></p>
 
 > [!NOTE]
-> **Kurzfassung (DE):** Aufbau einer virtuellen Testumgebung für die fiktive Firma *NordLicht Handel GmbH* (25 Mitarbeitende) mit Hyper-V: Domänencontroller (Windows Server 2022) mit AD DS, DNS und DHCP, Windows-11-Clients in der Domäne und ein Ubuntu-Server. Die Umgebung wird per PowerShell erstellt und ist die Basis für alle weiteren Portfolio-Projekte (02–10).
+> **Kurzfassung (DE):** Aufbau einer virtuellen Testumgebung für die fiktive Firma *Northwind Lab* mit Hyper-V: ein Windows-Server-2022-Server (künftiger Domänencontroller) und ein Windows-11-Enterprise-Client mit virtuellem TPM. Die VMs werden per PowerShell erstellt und sind die Basis für alle weiteren Portfolio-Projekte (02–09).
 
-This lab is the foundation for my IT portfolio. It simulates the IT of a small company so that every other project (Active Directory, PowerShell, Intune, ticketing, monitoring…) runs on the same realistic environment.
+A small virtual office for the fictional company **Northwind Lab**, built on one Windows laptop with Hyper-V.
+Every later project in my IT support portfolio runs on this lab: networking, Active Directory, PowerShell automation, Microsoft 365/Intune and troubleshooting.
 
-## Scenario
-**NordLicht Handel GmbH** (fictional): a 25-person wholesale company in Erfurt with departments for Management, Sales, Accounting, Warehouse and IT. The company needs a central login, shared drives, managed Windows 11 laptops and an IT help desk.
+![Hyper-V Manager with both lab VMs](screenshots/01-hyperv-manager-vms.png)
 
-## Lab design
+## What I built
+
+- Enabled Hyper-V and built two Generation 2 VMs from Microsoft evaluation ISOs
+- **NW-DC01**: Windows Server 2022 Standard Evaluation (Desktop Experience), the future domain controller
+- **NW-WS-001**: Windows 11 Enterprise Evaluation with a virtual TPM 2.0 and Secure Boot, a typical user PC
+- Automated the VM build with PowerShell: [`scripts/New-LabVMs.ps1`](scripts/New-LabVMs.ps1)
+- Wrote a [naming standard](docs/naming-standards.md) that every later project follows
+- Wrote build guides a new technician could follow, and a [new-PC setup checklist](checklists/new-pc-setup-checklist.md)
+- Took clean checkpoints so I can break things on purpose in later projects and roll back
+
+## Lab today (Project 1)
 
 ```mermaid
-flowchart TB
+flowchart LR
     NET((Internet))
-    HOST["Hyper-V host<br/>NAT gateway 10.10.10.1"]
-    subgraph LAB["vSwitch LabNAT · 10.10.10.0/24"]
-        DC01["DC01 · Windows Server 2022<br/>AD DS · DNS · DHCP · File shares<br/>10.10.10.10"]
-        CL01["CL01 · Windows 11<br/>Sales · DHCP"]
-        CL02["CL02 · Windows 11<br/>Accounting · DHCP"]
-        LNX01["LNX01 · Ubuntu 24.04<br/>Monitoring · Zammad<br/>10.10.10.20"]
+    subgraph HOST["Host laptop · Windows 11 + Hyper-V"]
+        SW["Default Switch<br/>NAT + DHCP from Hyper-V"]
+        DC["NW-DC01 · Windows Server 2022<br/>2 vCPU · 4 GB · 60 GB"]
+        WS["NW-WS-001 · Windows 11 Enterprise<br/>2 vCPU · 4 GB · 64 GB · vTPM"]
     end
-    NET --- HOST --- DC01 & CL01 & CL02 & LNX01
-    CL01 -. "logon · DNS · GPO" .-> DC01
-    CL02 -. "logon · DNS · GPO" .-> DC01
-    LNX01 -. "monitors" .-> DC01
+    NET --- SW
+    SW --- DC
+    SW --- WS
     classDef server fill:#0B1F3A,stroke:#5FB3FF,color:#fff
     classDef client fill:#123B6D,stroke:#5FB3FF,color:#fff
-    class DC01,LNX01 server
-    class CL01,CL02 client
+    class DC server
+    class WS client
 ```
 
-| VM | OS | vCPU | RAM | Disk | Role |
-|---|---|---|---|---|---|
-| DC01 | Windows Server 2022 (Desktop Experience) | 2 | 4 GB | 60 GB | AD DS, DNS, DHCP, file server |
-| CL01 | Windows 11 Enterprise | 2 | 4 GB | 64 GB | Domain client (Sales) |
-| CL02 | Windows 11 Enterprise | 2 | 4 GB | 64 GB | Domain client (Accounting), optional |
-| LNX01 | Ubuntu Server 24.04 LTS | 1 | 2 GB | 30 GB | Monitoring & backup (project 09) |
-
-| Setting | Value |
-|---|---|
-| Domain (FQDN) | `corp.nordlicht.internal` |
-| NetBIOS name | `NORDLICHT` |
-| Subnet | `10.10.10.0/24` |
-| Gateway (host NAT) | `10.10.10.1` |
-| DNS server | `10.10.10.10` (DC01), forwarders 1.1.1.1 and 9.9.9.9 |
-| DHCP scope | `10.10.10.100 – 10.10.10.200` |
-
-The `.internal` top-level domain is reserved for private networks, so it can never clash with a real internet domain.
+| VM | OS | vCPU | RAM | Disk | Network | Role |
+|---|---|---|---|---|---|---|
+| NW-DC01 | Windows Server 2022 Standard Eval (Desktop Experience) | 2 | 4 GB | 60 GB | Default Switch | Future domain controller, DNS, DHCP |
+| NW-WS-001 | Windows 11 Enterprise Eval | 2 | 4 GB | 64 GB | Default Switch | User workstation |
 
 ## How it was built
 
 | Step | Guide | Script |
 |---|---|---|
-| 1. Prepare host and download ISOs | [docs/01-host-preparation.md](docs/01-host-preparation.md) | – |
-| 2. Create the virtual switch, NAT and VMs | [docs/02-create-vms.md](docs/02-create-vms.md) | [`New-LabEnvironment.ps1`](scripts/New-LabEnvironment.ps1) |
-| 3. Build the domain controller (AD DS, DNS, DHCP) | [docs/03-domain-controller.md](docs/03-domain-controller.md) | [`Install-LabDomainController.ps1`](scripts/Install-LabDomainController.ps1) |
-| 4. Join the Windows 11 clients to the domain | [docs/04-join-clients.md](docs/04-join-clients.md) | [`Join-LabDomain.ps1`](scripts/Join-LabDomain.ps1) |
-| 5. Test and troubleshoot | [docs/05-verification.md](docs/05-verification.md) | – |
+| 1. Prepare the host and download the ISOs | [docs/01-host-preparation.md](docs/01-host-preparation.md) | – |
+| 2. Build the server NW-DC01 | [docs/02-build-nw-dc01.md](docs/02-build-nw-dc01.md) | [`New-LabVMs.ps1`](scripts/New-LabVMs.ps1) |
+| 3. Build the Windows 11 client NW-WS-001 | [docs/03-build-nw-ws-001.md](docs/03-build-nw-ws-001.md) | [`New-LabVMs.ps1`](scripts/New-LabVMs.ps1) |
+| Standards | [docs/naming-standards.md](docs/naming-standards.md) | – |
+| Handover | [checklists/new-pc-setup-checklist.md](checklists/new-pc-setup-checklist.md) | – |
 
-## Results / proof
-Screenshots from my lab are in [`screenshots/`](screenshots/):
+## Automated VM build
 
-- [ ] Hyper-V Manager showing all VMs running
-- [ ] `Get-ADDomain` output on DC01
-- [ ] DHCP console with active leases for CL01/CL02
-- [ ] CL01 logged in as a domain user (`whoami` → `nordlicht\…`)
-- [ ] `nslookup` and `ping` tests from the client
+`New-LabVMs.ps1` builds the lab VMs (Generation 2, 2 vCPU, 4 GB RAM, virtual TPM for Windows 11).
+It checks for existing VMs and missing ISOs before creating anything, so it is safe to run more than once.
+I tested it with throwaway names, then deleted the test VMs:
 
-## What I learned / troubleshooting notes
-<!-- Fill in after building: real problems you hit and how you fixed them. Recruiters love this section. -->
-- _Example: Windows 11 wouldn't install until I enabled a virtual TPM on the VM (`Enable-VMTPM`)._
-- _Example: the client couldn't find the domain because its DNS pointed to the router instead of DC01._
+```powershell
+.\New-LabVMs.ps1 -ServerName "TEST-DC01" -ClientName "TEST-WS-001"
+```
+
+![Test run](screenshots/new-labvms-test-run.png)
+![Skips existing VMs](screenshots/new-labvms-skip-existing.png)
+
+Every push is checked by [CI](.github/workflows/ci.yml): all scripts must parse and pass PSScriptAnalyzer.
+
+## Problems I solved along the way
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `Set-ExecutionPolicy` "not found" | I was in Command Prompt, not PowerShell | Opened a PowerShell tab; now I check for the `PS` prompt |
+| Execution policy change "overridden" | Group Policy enforces `RemoteSigned` | Checked with `Get-ExecutionPolicy -List`; `RemoteSigned` still allows local scripts |
+| Script reported "ISO not found" | ISOs were still in Downloads with their original names | Moved and renamed them to `C:\HyperV\ISO\WS2022.iso` and `Win11.iso` |
+| Folder path didn't match | German Windows shows `C:\Programme`, but the real path is `C:\Program Files` | Used real paths in PowerShell; kept new lab files outside Program Files |
+
+## Next: the domain (Project 4, planned, not built yet)
+
+The lab moves to its own network, `Northwind-LAN` (10.10.10.0/24), and NW-DC01 becomes the domain controller
+for `corp.northwind.internal`. The scripts and guides are prepared:
+
+| Step | Guide | Script |
+|---|---|---|
+| 1. Private lab network with NAT | [docs/project-04/01-lab-network.md](docs/project-04/01-lab-network.md) | [`New-LabEnvironment.ps1`](scripts/New-LabEnvironment.ps1) |
+| 2. Domain controller (AD DS, DNS, DHCP) | [docs/project-04/02-domain-controller.md](docs/project-04/02-domain-controller.md) | [`Install-LabDomainController.ps1`](scripts/Install-LabDomainController.ps1) |
+| 3. Join the Windows 11 clients | [docs/project-04/03-join-clients.md](docs/project-04/03-join-clients.md) | [`Join-LabDomain.ps1`](scripts/Join-LabDomain.ps1) |
+| 4. Verify | [docs/project-04/04-verification.md](docs/project-04/04-verification.md) | – |
+
+## What I'd do differently
+
+- Keep all lab files in `C:\HyperV` from the start. My first two VMs live under `C:\Program Files\HyperV`, which works but is a protected folder.
+- Build with the script first, and use the GUI only to check the result.
 
 ## Skills shown
-Hyper-V · Windows Server 2022 · AD DS · DNS · DHCP · Windows 11 · PowerShell · network design · documentation
 
----
-
-<p align="center"><sub><a href="https://github.com/BigDougCed">IT portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/BigDougCed/02-active-directory-gpo">02 Active Directory &amp; Group Policy</a></sub></p>
+Hyper-V · Windows Server 2022 · Windows 11 Enterprise · UEFI / Secure Boot / TPM 2.0 · PowerShell · checkpoints · naming standards · technical documentation · Git and CI

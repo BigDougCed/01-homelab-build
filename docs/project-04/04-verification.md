@@ -1,24 +1,24 @@
-# Step 5 – Verification checklist
+# Project 4 · Step 4 – Verification checklist
 
 Run these tests after the build. Each one is also a common 1st/2nd-level troubleshooting command.
 
-## On DC01
+## On NW-DC01
 ```powershell
 Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode
 Get-ADDomainController | Select-Object HostName, IPv4Address, IsGlobalCatalog
 dcdiag /q                          # no output = no errors
 Get-DnsServerForwarder
 Get-DhcpServerv4Lease -ScopeId 10.10.10.0
-Resolve-DnsName _ldap._tcp.dc._msdcs.corp.nordlicht.internal -Type SRV
+Resolve-DnsName _ldap._tcp.dc._msdcs.corp.northwind.internal -Type SRV
 ```
 
-## On CL01
+## On NW-WS-001
 ```cmd
 ipconfig /all
-nslookup corp.nordlicht.internal
+nslookup corp.northwind.internal
 nslookup 10.10.10.10
-ping dc01
-nltest /dsgetdc:corp.nordlicht.internal
+ping nw-dc01
+nltest /dsgetdc:corp.northwind.internal
 gpresult /r
 whoami
 ```
@@ -27,12 +27,12 @@ whoami
 | Test | Expected |
 |---|---|
 | `dcdiag /q` | No errors |
-| SRV record query | Returns `dc01.corp.nordlicht.internal` |
+| SRV record query | Returns `nw-dc01.corp.northwind.internal` |
 | Client IP | 10.10.10.100–200, DNS 10.10.10.10 |
-| `nslookup 10.10.10.10` | Resolves to `dc01.corp.nordlicht.internal` (reverse zone works) |
-| `whoami` | `nordlicht\<user>` |
+| `nslookup 10.10.10.10` | Resolves to `nw-dc01.corp.northwind.internal` (reverse zone works) |
+| `whoami` | `northwind\<user>` |
 
 ## Final checkpoint
 ```powershell
-Get-VM DC01, CL01 | Checkpoint-VM -SnapshotName "02 - domain ready"
+Get-VM NW-DC01, NW-WS-001 | Checkpoint-VM -SnapshotName "02 - domain ready"
 ```

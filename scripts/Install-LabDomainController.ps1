@@ -1,10 +1,10 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Builds DC01 for corp.nordlicht.internal in three phases: Prepare, Promote, Configure.
+    Builds NW-DC01 for corp.northwind.internal in three phases: Prepare, Promote, Configure.
 
 .DESCRIPTION
-    Prepare   : rename to DC01, static IPv4, DNS -> 127.0.0.1, restart
+    Prepare   : rename to NW-DC01, static IPv4, DNS -> 127.0.0.1, restart
     Promote   : install AD DS, create new forest with integrated DNS, restart (automatic)
     Configure : DNS forwarders, reverse lookup zone, DHCP role + authorisation + scope
 
@@ -18,12 +18,12 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidateSet('Prepare', 'Promote', 'Configure')][string]$Phase,
-    [string]$ComputerName   = 'DC01',
+    [string]$ComputerName   = 'NW-DC01',
     [string]$IPAddress      = '10.10.10.10',
     [int]$PrefixLength      = 24,
     [string]$Gateway        = '10.10.10.1',
-    [string]$DomainName     = 'corp.nordlicht.internal',
-    [string]$NetbiosName    = 'NORDLICHT',
+    [string]$DomainName     = 'corp.northwind.internal',
+    [string]$NetbiosName    = 'NORTHWIND',
     [string[]]$Forwarders   = @('1.1.1.1', '9.9.9.9'),
     [string]$ReverseNetwork = '10.10.10.0/24',
     [string]$ScopeId        = '10.10.10.0',
@@ -118,7 +118,7 @@ switch ($Phase) {
         if (-not (Get-DhcpServerv4Scope -ScopeId $ScopeId -ErrorAction SilentlyContinue)) {
             if ($PSCmdlet.ShouldProcess($ScopeId, "Create DHCP scope $ScopeStart-$ScopeEnd")) {
                 Write-Step "Creating DHCP scope $ScopeStart - $ScopeEnd"
-                Add-DhcpServerv4Scope -Name 'NordLicht-LAN' -StartRange $ScopeStart -EndRange $ScopeEnd `
+                Add-DhcpServerv4Scope -Name 'Northwind-LAN' -StartRange $ScopeStart -EndRange $ScopeEnd `
                                       -SubnetMask $SubnetMask -LeaseDuration (New-TimeSpan -Days 8) -State Active
                 Set-DhcpServerv4OptionValue -ScopeId $ScopeId -Router $Gateway `
                                             -DnsServer $IPAddress -DnsDomain $DomainName

@@ -9,13 +9,13 @@
     3. Renames the computer and joins the domain in one step, then restarts
 
 .EXAMPLE
-    .\Join-LabDomain.ps1 -NewName CL01
+    .\Join-LabDomain.ps1 -NewName NW-WS-001
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9-]{1,15}$')][string]$NewName,
-    [string]$DomainName = 'corp.nordlicht.internal',
-    [string]$OUPath,                          # optional, e.g. 'OU=Computers,OU=NordLicht,DC=corp,DC=nordlicht,DC=internal'
+    [string]$DomainName = 'corp.northwind.internal',
+    [string]$OUPath,                          # optional, e.g. 'OU=Workstations,OU=Computers,OU=Northwind,DC=corp,DC=northwind,DC=internal'
     [string]$ExpectedDns = '10.10.10.10'
 )
 
@@ -50,7 +50,7 @@ if (Test-NetConnection -ComputerName $srv.NameTarget -Port 389 -InformationLevel
 }
 
 if ($PSCmdlet.ShouldProcess($env:COMPUTERNAME, "Rename to $NewName and join $DomainName")) {
-    $cred = Get-Credential -Message "Domain admin for $DomainName (e.g. NORDLICHT\Administrator)"
+    $cred = Get-Credential -Message "Domain admin for $DomainName (e.g. NORTHWIND\Administrator)"
     $params = @{
         DomainName = $DomainName
         NewName    = $NewName

@@ -3,7 +3,7 @@
 ## Requirements
 - Windows 10/11 **Pro, Enterprise or Education** (Hyper-V is not included in Windows Home; on Home, use VirtualBox instead and follow the same design)
 - CPU with virtualisation enabled in the BIOS/UEFI (Intel VT-x / AMD-V)
-- At least **16 GB RAM** (8 GB works if you only run DC01 + CL01 at the same time)
+- At least **16 GB RAM** (8 GB works if you only run NW-DC01 + NW-WS-001 at the same time)
 - About **200 GB** of free SSD space
 
 ## Enable Hyper-V
@@ -25,6 +25,8 @@ Restart-Computer
 | Windows 11 Enterprise | Microsoft Evaluation Center | 90-day evaluation |
 | Ubuntu Server 24.04 LTS | ubuntu.com/download/server | Free |
 
-Save the ISOs in `C:\ISO\`.
+Save the ISOs in `C:\HyperV\ISO\` and rename them `WS2022.iso` and `Win11.iso`.
+
+> **German Windows:** File Explorer shows `C:\Programme`, but the real path PowerShell uses is `C:\Program Files`. Keep lab files in `C:\HyperV`, outside Program Files, to avoid permission problems.
 
 > Evaluation licences are fine for a lab. Take checkpoints so you can roll back instead of reinstalling.

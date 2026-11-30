@@ -2,28 +2,28 @@
 #Requires -Modules Hyper-V
 <#
 .SYNOPSIS
-    Creates the NordLicht homelab on a Hyper-V host: NAT switch + DC01, CL01, CL02, LNX01.
+    Creates the Northwind homelab on a Hyper-V host: NAT switch + NW-DC01, NW-WS-001, NW-WS-002, NW-LNX01.
 
 .DESCRIPTION
-    - Internal vSwitch "LabNAT" with host gateway 10.10.10.1 and a NetNat for internet access
+    - Internal vSwitch "Northwind-LAN" with host gateway 10.10.10.1 and a NetNat for internet access
     - Generation 2 VMs with dynamic memory, ISO attached and set as first boot device
     - Virtual TPM for Windows 11 clients, Microsoft UEFI CA Secure Boot template for Linux
     Safe to run more than once: existing switch/NAT/VMs are skipped.
 
 .EXAMPLE
-    .\New-LabEnvironment.ps1 -ServerIso C:\ISO\WS2022.iso -ClientIso C:\ISO\Win11.iso -LinuxIso C:\ISO\ubuntu.iso -WhatIf
+    .\New-LabEnvironment.ps1 -ServerIso C:\HyperV\ISO\WS2022.iso -ClientIso C:\HyperV\ISO\Win11.iso -LinuxIso C:\HyperV\ISO\ubuntu.iso -WhatIf
 
 .EXAMPLE
-    .\New-LabEnvironment.ps1 -ServerIso C:\ISO\WS2022.iso -ClientIso C:\ISO\Win11.iso -SkipVM CL02,LNX01
+    .\New-LabEnvironment.ps1 -ServerIso C:\HyperV\ISO\WS2022.iso -ClientIso C:\HyperV\ISO\Win11.iso -SkipVM NW-WS-002,NW-LNX01
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidateScript({ Test-Path $_ -PathType Leaf })][string]$ServerIso,
     [Parameter(Mandatory)][ValidateScript({ Test-Path $_ -PathType Leaf })][string]$ClientIso,
     [ValidateScript({ Test-Path $_ -PathType Leaf })][string]$LinuxIso,
-    [string]$LabPath       = 'C:\HyperV\NordLichtLab',
-    [string]$SwitchName    = 'LabNAT',
-    [string]$NatName       = 'LabNAT-NAT',
+    [string]$LabPath       = 'C:\HyperV\VMs',
+    [string]$SwitchName    = 'Northwind-LAN',
+    [string]$NatName       = 'Northwind-NAT',
     [string]$NatPrefix     = '10.10.10.0/24',
     [string]$HostGatewayIP = '10.10.10.1',
     [string[]]$SkipVM      = @()
@@ -32,10 +32,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $vmDefinitions = @(
-    @{ Name = 'DC01';  Iso = $ServerIso; Cpu = 2; RamGB = 4; DiskGB = 60; Type = 'WindowsServer' }
-    @{ Name = 'CL01';  Iso = $ClientIso; Cpu = 2; RamGB = 4; DiskGB = 64; Type = 'Windows11' }
-    @{ Name = 'CL02';  Iso = $ClientIso; Cpu = 2; RamGB = 4; DiskGB = 64; Type = 'Windows11' }
-    @{ Name = 'LNX01'; Iso = $LinuxIso;  Cpu = 1; RamGB = 2; DiskGB = 30; Type = 'Linux' }
+    @{ Name = 'NW-DC01';   Iso = $ServerIso; Cpu = 2; RamGB = 4; DiskGB = 60; Type = 'WindowsServer' }
+    @{ Name = 'NW-WS-001'; Iso = $ClientIso; Cpu = 2; RamGB = 4; DiskGB = 64; Type = 'Windows11' }
+    @{ Name = 'NW-WS-002'; Iso = $ClientIso; Cpu = 2; RamGB = 4; DiskGB = 64; Type = 'Windows11' }
+    @{ Name = 'NW-LNX01';  Iso = $LinuxIso;  Cpu = 1; RamGB = 2; DiskGB = 30; Type = 'Linux' }
 )
 
 # --- 1. Virtual switch + host gateway IP + NAT --------------------------------
@@ -104,5 +104,5 @@ foreach ($def in $vmDefinitions) {
     Write-Host "[+] Created VM $name" -ForegroundColor Green
 }
 
-Write-Host "`nDone. Next: start each VM, install the OS, then follow docs/03-domain-controller.md" -ForegroundColor Cyan
+Write-Host "`nDone. Next: start each VM, install the OS, then follow docs/project-04/02-domain-controller.md" -ForegroundColor Cyan
 Get-VM | Where-Object Name -in $vmDefinitions.Name | Format-Table Name, State, ProcessorCount, @{n='RAM(GB)';e={$_.MemoryStartup/1GB}}

@@ -1,12 +1,12 @@
-# Step 3 – Build the domain controller (DC01)
+# Project 4 · Step 2 – Build the domain controller (NW-DC01)
 
-Copy [`Install-LabDomainController.ps1`](../scripts/Install-LabDomainController.ps1) to DC01, for example with *Enhanced Session* copy and paste or `Copy-VMFile`. Run it in an **elevated** PowerShell in three phases. The server restarts after phases 1 and 2.
+Copy [`Install-LabDomainController.ps1`](../../scripts/Install-LabDomainController.ps1) to NW-DC01, for example with *Enhanced Session* copy and paste or `Copy-VMFile`. Run it in an **elevated** PowerShell in three phases. The server restarts after phases 1 and 2.
 
 ## Phase 1 – Prepare (name and static IP)
 ```powershell
 .\Install-LabDomainController.ps1 -Phase Prepare
 ```
-- Renames the server to `DC01`
+- Renames the server to `NW-DC01`
 - Sets the static IP `10.10.10.10/24`, gateway `10.10.10.1`
 - Sets the DNS server to `127.0.0.1` (a DC should use itself for DNS)
 - Restarts
@@ -16,12 +16,12 @@ Copy [`Install-LabDomainController.ps1`](../scripts/Install-LabDomainController.
 .\Install-LabDomainController.ps1 -Phase Promote
 ```
 - Installs the **AD DS** role and management tools
-- Creates the new forest `corp.nordlicht.internal` with integrated DNS
+- Creates the new forest `corp.northwind.internal` with integrated DNS
 - Asks for the **DSRM (Directory Services Restore Mode) password**. Store it safely; you need it for AD disaster recovery
 - Restarts automatically
 
 ## Phase 3 – Configure DNS and DHCP
-Log in as `NORDLICHT\Administrator`, then:
+Log in as `NORTHWIND\Administrator`, then:
 ```powershell
 .\Install-LabDomainController.ps1 -Phase Configure
 ```
