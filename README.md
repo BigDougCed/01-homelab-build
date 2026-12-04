@@ -8,7 +8,8 @@
 A small virtual office for **Northwind Handel GmbH**, a fictional 25-person wholesale company in Erfurt, built on one Windows laptop with Hyper-V.
 Every later project in my IT support portfolio runs on this lab: networking, Active Directory, PowerShell automation, Microsoft 365/Intune and troubleshooting.
 
-![Hyper-V Manager with both lab VMs](screenshots/01-hyperv-manager-vms.png)
+<!-- Screenshot to add: Hyper-V Manager showing NW-DC01 and NW-WS-001, saved as screenshots/01-hyperv-manager-vms.png, then put this line back:
+![Hyper-V Manager with both lab VMs](screenshots/01-hyperv-manager-vms.png) -->
 
 ## What I built
 
